@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b2a5b">
+  <title>Geoportal · Información territorial</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============ PANEL LATERAL ============ -->
+    <aside class="sidebar" id="sidebar">
+      <header class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Geoportal</h1>
+          <p>Información territorial</p>
+        </div>
+        <button class="icon-btn only-mobile" id="btnCerrarPanel" aria-label="Cerrar panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="capas" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>
+          Capas
+        </button>
+        <button class="tab" data-tab="buscar" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Buscar
+        </button>
+        <button class="tab" data-tab="reportar" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4V4z"/><path d="M12 8v3M12 13.5v.01"/></svg>
+          Reportar
+        </button>
+      </nav>
+
+      <div class="sidebar-body">
+
+        <!-- ---- Capas ---- -->
+        <section class="tab-panel active" id="tab-capas">
+          <div class="section-head">
+            <h2>Capas disponibles</h2>
+            <button class="link-btn" id="btnOcultarTodas">Ocultar todas</button>
+          </div>
+          <div id="listaCapas" class="layer-list">
+            <p class="muted">Conectando con la base de datos…</p>
+          </div>
+          <p class="hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11v5"/></svg>
+            Haz clic en cualquier punto del mapa para calcular la distancia a bomberos, policía y salud más cercanos.
+          </p>
+        </section>
+
+        <!-- ---- Buscar ---- -->
+        <section class="tab-panel" id="tab-buscar">
+          <div class="section-head"><h2>Buscar barrio</h2></div>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" id="buscador" placeholder="Escribe el nombre del barrio…" autocomplete="off">
+          </div>
+          <div id="resultadosBusqueda" class="search-results"></div>
+          <div id="resultado"></div>
+        </section>
+
+        <!-- ---- Reportar ---- -->
+        <section class="tab-panel" id="tab-reportar">
+          <div class="section-head"><h2>Crear reporte ciudadano</h2></div>
+          <p class="muted small">Indica dónde ocurre el problema y cuéntanos qué sucede.</p>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnMiUbicacion">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+              Mi ubicación
+            </button>
+            <button class="btn btn-outline" id="btnSeleccionar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+              Elegir en mapa
+            </button>
+          </div>
+
+          <div id="camposReporte" class="form" hidden>
+            <div class="coords-chip" id="coordsReporte"></div>
+
+            <label class="field">
+              <span>Tu nombre</span>
+              <input type="text" id="repNombre" placeholder="Nombre y apellido" maxlength="100">
+            </label>
+            <label class="field">
+              <span>Tipo de requerimiento</span>
+              <select id="repTipo"></select>
+            </label>
+            <label class="field">
+              <span>Comentarios</span>
+              <textarea id="repComentarios" placeholder="Describe brevemente la situación…" maxlength="500"></textarea>
+            </label>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnReporte">Enviar reporte</button>
+              <button class="btn btn-ghost" id="btnCancelarReporte">Cancelar</button>
+            </div>
+          </div>
+          <div id="msgReporte" class="form-msg"></div>
+        </section>
+
+      </div>
+
+      <footer class="sidebar-foot">
+        <span class="dot" id="dotEstado"></span>
+        <span id="textoConexion">Conectando…</span>
+      </footer>
+    </aside>
+
+    <!-- ============ MAPA ============ -->
+    <main class="map-wrap">
+      <div id="map"></div>
+
+      <button class="fab-menu" id="btnPanel" aria-label="Mostrar u ocultar panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <div class="basemaps" id="basemaps">
+        <button class="bm active" data-base="calles">Calles</button>
+        <button class="bm" data-base="satelite">Satélite</button>
+        <button class="bm" data-base="claro">Claro</button>
+      </div>
+
+      <div class="select-banner" id="bannerSeleccion" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        Haz clic en el mapa para marcar la ubicación
+        <button id="btnCancelarSel">Cancelar</button>
+      </div>
+
+      <div class="map-status" id="coordsMapa">Mueve el cursor sobre el mapa</div>
+
+      <div class="toast-zone" id="toasts"></div>
+    </main>
+
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
